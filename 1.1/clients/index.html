@@ -1741,7 +1741,9 @@ device a client is connected to, VLAN, or signal range, in the same filter bar a
 list. Search matches hostname, MAC, IP address and vendor. <strong>Refresh</strong>, the automatic refresh
 interval and <strong>Purge stale</strong> sit beside the page title.
 <strong>Refresh</strong> asks the devices in view for a fresh poll and reloads the list as their answers
-arrive over the next few seconds; the Wireless and Routing pages' Refresh works the same way.</p>
+arrive over the next few seconds; the Wireless and Routing pages' Refresh works the same way.
+A refresh doesn't start while the last one is still loading, and a list that takes longer than
+25 seconds to read is stopped and says so; search, or filter by device, to list fewer.</p>
 <p>Every column sorts. With <strong>Wireless</strong> selected, SSID, Signal and Rate replace the Type column and
 sort too; Signal sorts strongest first on the first click. <strong>Rate</strong> is the client's current link
 rate, seen from the access point: TX is towards the client, RX from it. It's also on the client's
@@ -1765,6 +1767,11 @@ and hostname.</p>
 overridden per client, and an override persists across polls rather than being re-derived. Use
 <strong>custom name</strong> for the label you actually recognise the device by; the hostname it advertises
 is kept alongside.</p>
+<p>The custom name and category belong to the client, wherever it's seen: a switch or access point
+that sees it for the first time after you renamed it uses them too, and so does every list,
+Top Talkers included. Before 1.1.5 a device that first saw the client after the rename had no
+name for it, so some places showed the vendor instead; updating fills those in. Names stay
+within a site: a client seen in two sites can have a different name in each.</p>
 <h2 id="client-detail">Client detail<a class="headerlink" href="#client-detail" title="Permanent link">&para;</a></h2>
 <p>Selecting a client opens its own page:</p>
 <table>
@@ -1800,6 +1807,9 @@ is kept alongside.</p>
 <p>Roaming and signal history are the two that answer questions nothing else can: a client that
 keeps dropping is usually either roaming between two APs that both hear it weakly, or sitting
 at the edge of one.</p>
+<p>When a client goes offline, its page keeps its Wi-Fi history: traffic, signal and roaming stay, and
+<strong>Last Connection Path</strong> shows the access point it was last on. The badge at the top says
+<strong>Offline</strong>.</p>
 <p>Signal quality bands are −70 / −55 / −45 dBm. A phone typically drops off a network around
 −75 dBm, so anything in the Poor band is at or past the edge of usable. Dedicated
 point-to-point radios are an exception and will read Poor while working perfectly.</p>

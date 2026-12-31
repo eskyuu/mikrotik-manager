@@ -2793,6 +2793,11 @@ the VPN, which is the safer choice for internet-facing management anyway.</p>
 </div>
 <p><strong>Try All</strong> runs a bulk add across every discovered device as a server-side job. It survives a
 closed browser tab and reports progress and failures per device.</p>
+<p>A discovered device that's already managed is marked <strong>managed</strong> with that device's name, and
+isn't offered for adding. It's recognized by any of its MACs anywhere, or by its address or
+name when the managed device is in the same site as the device that heard it, or reached the
+same way (the same jump host, or both directly). So sites behind their own jump hosts can reuse
+the same private addresses: a new site's devices aren't taken for another site's (#640).</p>
 <h3 id="importing-from-csv">Importing from CSV<a class="headerlink" href="#importing-from-csv" title="Permanent link">&para;</a></h3>
 <p><strong>Import CSV</strong> on the Devices page adds up to 500 devices from a spreadsheet.</p>
 <ol>
@@ -2921,11 +2926,12 @@ never sent back to the browser.</p>
 <p><strong>Edit Device</strong> offers the same presets (#259): picking one replaces the device's login, SSH login
 included, with the preset's. The manager logs in with it first, and nothing is saved if that
 fails.</p>
-<p><strong>Changing a device's address.</strong> Anyone but a fleet admin has to enter the device's API password
-(or pick a preset) to move it to another address, and the saved passwords stay behind: after the
-move the device has only the passwords entered with it, and SSH uses the API password unless an
-SSH password was entered too. So moving a device can't send its saved passwords to a host
-someone else runs. A fleet admin may move a device with its saved passwords. Before 1.0.1 any API
+<p><strong>Changing a device's address or ports.</strong> Anyone but a fleet admin has to enter the device's API
+password (or pick a preset) to move it to another address, API port or SSH port, or to turn API-SSL
+off, and the saved passwords stay behind: after the move the device has only the passwords entered
+with it, and SSH uses the API password unless an SSH password was entered too (changing only the API
+port leaves the SSH login alone). So moving a device can't send its saved passwords to a host
+someone else runs, not even one behind a forwarded port. A fleet admin may move a device with its saved passwords. Before 1.0.1 any API
 password was accepted and the saved SSH password went to the new address.</p>
 <h3 id="changing-the-login-for-many-devices">Changing the login for many devices<a class="headerlink" href="#changing-the-login-for-many-devices" title="Permanent link">&para;</a></h3>
 <p>Select devices in the device list and choose <strong>Change login…</strong> in the bar above it (#259). Pick a
@@ -3047,6 +3053,11 @@ powered devices, or anything else that drops out normally. Such a device:</p>
 <li>sends no offline alert when it drops out</li>
 <li>alerts once if it stays offline longer than its limit (24 hours by default; 0 means never),
   and then sends a recovery alert when it returns</li>
+<li>isn't listed in the dashboard's <strong>Things to Handle</strong> while offline, nor for its outages that
+  week, until it has been offline longer than its limit (never with 0)</li>
+<li>isn't counted in the dashboard's <strong>Availability 30d</strong>; hovering it says how many devices
+  were left out. Before 1.1.32 and 1.2.0-beta.69, both still counted them
+  (<a href="https://github.com/2GT-Media-Group-LLC/mikrotik-manager/issues/672">#672</a>).</li>
 </ul>
 <h3 id="availability-uptime-and-reboots">Availability, uptime and reboots<a class="headerlink" href="#availability-uptime-and-reboots" title="Permanent link">&para;</a></h3>
 <p>Two figures sound alike and aren't (#326):</p>
@@ -3502,8 +3513,10 @@ ordinary rules you can edit. Turning zones on again starts from the same matrix.
 <h2 id="ports-and-the-faceplate">Ports and the faceplate<a class="headerlink" href="#ports-and-the-faceplate" title="Permanent link">&para;</a></h2>
 <p>The faceplate mirrors the physical front panel — copper staggered odd above even as the
 hardware is, SFP cages and QSFP breakout lanes grouped separately. Bridges and bonds aren't on
-the front panel, so they sit in a <strong>Virtual</strong> strip below it. A QSFP port that isn't broken out
-is drawn as one box.</p>
+the front panel, so they sit in a <strong>Virtual</strong> strip below it. A QSFP cage is drawn as one port when
+it's empty or holds one 40G or 100G module; clicking it selects its first lane, which that
+module uses. Its lanes are drawn one by one, each with its own state, once a breakout cable
+links on any of them. Every lane is always listed in the port table below.</p>
 <p>Some models have their layout built in, so the faceplate matches the panel without any setting:
 CRS354-48P-4S+2Q+, CRS510-8XS-2XQ, CRS317-1G-16S+, CRS328-24P-4S+, CCR2216-1G-12XS-2XQ and
 CRS518-16XS-2XQ (#288). Other models use the generic layout.</p>
@@ -3512,15 +3525,16 @@ to something useful does not move it into the wrong group or cost it its label o
 Where a port has been renamed, the factory name is shown beneath it.</p>
 <p>Negotiated link rate and SFP module details — type, connector, vendor part number — are read
 from the device rather than guessed from the port's name, which also distinguishes an empty
-cage from a copper port.</p>
+cage from a copper port. A combo port linked on its copper socket says <strong>copper</strong>. The port table lists each
+kind of port together: Ethernet, SFP, combo, SFP+, SFP28, then QSFP.</p>
 <p>A port's <strong>Comment</strong> is its interface comment, or, where that's empty, the comment on its
 bridge port (Bridge → Ports in WinBox), which is where many people put them (#290). Editing a
 port's comment here sets the interface comment. The column is hidden when no port has a
 comment.</p>
 <p>Use <strong>ports per row</strong> in the faceplate header if the default does not suit your hardware;
 it's remembered for each device in your browser, and a device you haven't set yet uses the last
-choice you made. Next to it, <strong>top row</strong> says which ports are on top: <code>1 3 5</code> (most
-models) or <code>2 4 6</code>, for models whose front panel has the even ports on top (#277). It appears
+choice you made. Next to it, <strong>top row</strong> says which ports are on top: <code>2 4 6</code>, as on
+MikroTik's switches, with port 1 at the bottom left (#582), or <code>1 3 5</code> if you'd rather (#277). It appears
 when the Ethernet ports sit in two rows, and is remembered per model in your browser. A choice you make there overrides the model's built-in Ethernet layout.</p>
 <p>Selecting a port shows its throughput for the chosen range, and under it <strong>Errors &amp; drops</strong>: how
 many receive and transmit errors, drops and transmit-queue drops the port had in that range, with
@@ -3606,8 +3620,11 @@ lite, can't hardware-switch a bridge with VLAN filtering on: turning it on moves
 switching to the CPU. On these chips VLANs belong in the switch chip's own table (<strong>Switch,
 VLAN</strong> in WinBox), with each port's VLAN mode, VLAN header and default VLAN.</p>
 <p>On such a device the <strong>VLANs</strong> tab shows a <strong>Switch Chip VLANs</strong> card with that table and the
-port settings (#278), and no longer suggests turning on bridge VLAN filtering or offers to add
-bridge VLANs. You can edit it there:</p>
+port settings (#278), and no longer suggests turning on bridge VLAN filtering. Bridge VLANs can
+still be added or copied from another switch below it
+(<a href="https://github.com/2GT-Media-Group-LLC/mikrotik-manager/issues/593">#593</a>); on these chips
+they're switched by the CPU, which suits low traffic. You can edit the switch chip's table in the
+card:</p>
 <ul>
 <li><strong>Add switch VLAN</strong> adds an entry: a VLAN ID and its member ports. Include the CPU port
   (<code>switch1-cpu</code>) for a VLAN the router itself needs to reach, such as one with a VLAN interface
@@ -3618,6 +3635,11 @@ bridge VLANs. You can edit it there:</p>
   it does. <code>secure</code> with <code>always-strip</code> and a default VLAN is a typical access port;
   <code>add-if-missing</code> a typical trunk.</li>
 </ul>
+<p>The CRS1xx/2xx switches (CRS112, CRS125, CRS226 and others) have a switch chip of their own kind
+(<a href="https://github.com/2GT-Media-Group-LLC/mikrotik-manager/issues/592">#592</a>). Their entries
+name no switch, and their ports have no VLAN mode or header, so the card has the VLAN table
+alone. Tagging on those chips is set in the switch's egress VLAN tags and ingress VLAN
+translation, which MikroTik Manager doesn't edit yet: set them in WinBox (<strong>Switch</strong>).</p>
 <p>Every change runs through <a href="../change-guard/">Change Guard</a> with auto-revert required. The
 lockout check can't model the switch chip, so it can't tell you in advance that a change is
 safe; instead, if the device stops answering, it restores its previous configuration. These
@@ -3865,7 +3887,7 @@ the device sits.</p>
 </tr>
 <tr>
 <td>Bandwidth test</td>
-<td>Between two managed devices; the target's test server is enabled and disabled for you</td>
+<td>Between two managed devices; the target's test server is enabled and disabled for you, and the test signs in with a temporary user (<code>mtm-bandwidth-test</code>) that is removed afterwards. Adding it needs the <a href="#the-routeros-login-the-manager-uses"><code>policy</code> permission</a></td>
 </tr>
 <tr>
 <td>Torch</td>

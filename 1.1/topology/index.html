@@ -1908,7 +1908,10 @@ same map's, so a card moved here stays moved there.</p>
 <h2 id="how-links-are-found">How links are found<a class="headerlink" href="#how-links-are-found" title="Permanent link">&para;</a></h2>
 <p>Neighbours are read on the slow poll from LLDP, CDP and MNDP. LLDP is treated as ground truth;
 where two protocols report the same neighbour, the lower-priority one is suppressed so a single
-link does not appear twice.</p>
+link does not appear twice. If one managed device reports a cable over LLDP and the other
+over CDP, the map draws one LLDP link when both reports identify the same two devices and
+the same port at each end. For example, <code>bridge/ether5</code> matches <code>ether5</code>. Missing or
+conflicting port names keep those reports separate. Parallel cables stay distinct.</p>
 <p><strong>OSPF.</strong> Neighbour discovery doesn't cross a WireGuard, GRE or IPsec tunnel, but OSPF does, so
 each OSPF adjacency the slow poll reads (the same ones as <strong>Network Services → Routing</strong>) is a link
 too (#373). Two managed routers are joined by one link showing both interfaces, unless the map
@@ -2178,8 +2181,9 @@ node to draw a link. Either end can be a managed device, one of your own nodes, 
 discovery found but the platform doesn't manage. Handles work from any side.</p>
 <p>Hand-drawn links are purple and dashed so they can't be mistaken for discovered ones. Click one
 to type the port at each end and a label, shown on the link as <code>ether5 ↔ sfp1 · trunk</code> (#260). To remove
-one, use the × on its label or click it and choose <strong>Remove</strong>. All of them are also listed under
-<strong>Links drawn by hand</strong> below the map, each with a <strong>Remove</strong> button.</p>
+one, click it and choose <strong>Remove</strong>, or use the × on its label in Connect Mode (#663): outside
+Connect Mode the × is hidden, so moving around the map can't remove a link by accident. All of
+them are also listed under <strong>Links drawn by hand</strong> below the map, each with a <strong>Remove</strong> button.</p>
 <p>A neighbour you linked stays on the map, marked <em>no longer seen by discovery</em>, if discovery stops
 seeing it, so the link can still be removed. Links drawn before this release were carried over.</p>
 <h2 id="hiding-a-discovered-link">Hiding a discovered link<a class="headerlink" href="#hiding-a-discovered-link" title="Permanent link">&para;</a></h2>
